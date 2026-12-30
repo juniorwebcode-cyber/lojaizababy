@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
               Algo saiu diferente
             </h1>
             <p className="text-sm text-[#6E5F64] mb-6">
-              Recarregue a página para continuar navegando na loja da Isa Baby.
+              Recarregue a página para continuar navegando na loja Encantada.
             </p>
             <button
               type="button"

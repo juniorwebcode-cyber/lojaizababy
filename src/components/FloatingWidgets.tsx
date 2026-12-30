@@ -17,9 +17,9 @@ interface ChatMessage {
 const BIA_AVATAR = '/src/assets/images/bia_assistente_virtual_1798632046501.jpg';
 
 const QUICK_PROMPTS = [
+  'Quais tamanhos vocês têm?',
   'Como funciona o atacado?',
-  'Quais tamanhos vocês fazem?',
-  'Vocês personalizam com nome?',
+  'Tem linha noite em cetim?',
   'Quero falar no WhatsApp',
 ];
 
@@ -47,7 +47,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
     {
       id: 'welcome',
       role: 'assistant',
-      text: `Olá! Eu sou a Bia, consultora da ${settings.storeName}. Posso tirar dúvidas sobre conjuntos bunda rica, preços de atacado e varejo, tamanhos, personalização ou te encaminhar direto para o nosso WhatsApp e Instagram!`,
+      text: `Olá! Eu sou a Bia, consultora da ${settings.storeName}. Posso te ajudar a escolher conjuntos em renda, linha noite em cetim, bodies, tamanhos do P ao GG, valores de atacado ou te encaminhar direto para o nosso Instagram e WhatsApp!`,
     },
   ]);
 
@@ -121,7 +121,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
         {
           id: `e-${Date.now()}`,
           role: 'assistant',
-          text: 'Não consegui me conectar agora. Clique no botão do WhatsApp ou Instagram logo abaixo para falar direto com a Isa Baby!',
+          text: `Não consegui me conectar agora. Clique no botão do WhatsApp ou Instagram logo abaixo para falar direto com a ${settings.storeName}!`,
           isError: true,
         },
       ]);
@@ -143,16 +143,16 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
           href={settings.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Instagram oficial da Isa Baby"
+          aria-label={`Instagram oficial ${settings.storeName}`}
           title="Instagram oficial"
           style={{
             background:
               'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)',
           }}
-          className="group relative w-12 h-12 rounded-full flex items-center justify-center shadow-[0_8px_22px_rgba(214,36,159,0.32)] transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B66]"
+          className="group touch-manipulation relative w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shadow-[0_8px_22px_rgba(214,36,159,0.32)] transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83276]"
         >
           <OfficialInstagramIcon />
-          <span className="pointer-events-none hidden md:block absolute right-14 px-2.5 py-1 rounded-lg bg-[#1E1518] text-white text-xs font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+          <span className="pointer-events-none hidden md:block absolute right-14 px-2.5 py-1 rounded-lg bg-[#1A1116] text-white text-xs font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
             {settings.instagramHandle}
           </span>
         </a>
@@ -161,9 +161,9 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp oficial da Isa Baby"
+          aria-label={`WhatsApp oficial ${settings.storeName}`}
           title="WhatsApp oficial"
-          className="group relative w-12 h-12 rounded-full bg-[#25D366] flex items-center justify-center shadow-[0_8px_22px_rgba(37,211,102,0.38)] transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+          className="group touch-manipulation relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#25D366] flex items-center justify-center shadow-[0_8px_22px_rgba(37,211,102,0.38)] transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
         >
           <OfficialWhatsAppIcon />
           <span className="pointer-events-none hidden md:block absolute right-14 px-2.5 py-1 rounded-lg bg-[#1E1518] text-white text-xs font-medium whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
@@ -178,19 +178,20 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
           <div
             role="dialog"
             aria-label="Assistente virtual Bia"
-            className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[70vh] bg-white rounded-2xl border border-[#EAE0E3] shadow-[0_22px_60px_rgba(30,21,24,0.22)] flex flex-col overflow-hidden animate-fade-up"
+            className="w-[calc(100vw-2rem)] sm:w-[360px] max-h-[70dvh] bg-[#FAF7F4] border border-[#DED4CA] shadow-[0_24px_64px_rgba(18,13,16,0.28)] flex flex-col overflow-hidden animate-fade-up"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 bg-[#1E1518] text-white flex items-center justify-between gap-3">
+            <div className="px-4 py-3.5 bg-[#120D10] text-[#FAF7F4] flex items-center justify-between gap-3 border-b border-[#D9C3A1]/20">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={BIA_AVATAR}
-                  alt="Bia — Consultora Isa Baby"
-                  className="w-10 h-10 rounded-full object-cover object-top ring-2 ring-[#E5A7BC]/60 shrink-0"
+                  alt={`Bia — Consultora ${settings.storeName}`}
+                  decoding="async"
+                  className="w-10 h-10 rounded-full object-cover object-top ring-1 ring-[#D9C3A1]/70 shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold leading-tight truncate">Bia</p>
-                  <p className="text-[11px] text-[#E5A7BC] leading-tight truncate">
+                  <p className="font-display text-lg font-medium leading-tight truncate">Bia</p>
+                  <p className="text-[11px] text-[#E7CBA0] leading-tight truncate">
                     Consultora {settings.storeName}
                   </p>
                 </div>
@@ -199,7 +200,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                 type="button"
                 onClick={() => setChatOpen(false)}
                 aria-label="Fechar conversa com a Bia"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center text-[#FAF7F4]/75 hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -208,7 +209,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
             {/* Messages */}
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#FCFAFB]"
+              className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#FAF7F4]"
             >
               {messages.map((msg) => (
                 <div
@@ -225,10 +226,10 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                     />
                   )}
                   <div
-                    className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed whitespace-pre-line ${
+                    className={`max-w-[82%] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line ${
                       msg.role === 'user'
-                        ? 'bg-[#B83B66] text-white rounded-br-sm'
-                        : 'bg-white text-[#241B1E] border border-[#EAE0E3] rounded-bl-sm'
+                        ? 'bg-[#7A1F3D] text-[#FAF7F4]'
+                        : 'bg-white text-[#161114] border border-[#E3DAD1]'
                     }`}
                   >
                     {msg.text}
@@ -243,13 +244,13 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                     alt="Bia"
                     className="w-6 h-6 rounded-full object-cover object-top shrink-0"
                   />
-                  <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-[#EAE0E3] text-xs text-[#6E5F64]">
+                  <div className="px-3.5 py-2.5 bg-white border border-[#E3DAD1] text-xs text-[#685D60]">
                     Bia está digitando...
                   </div>
                 </div>
               )}
 
-              {/* Quick suggestion chips */}
+              {/* Quick suggestions */}
               {messages.length <= 2 && !sending && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {QUICK_PROMPTS.map((prompt) => (
@@ -257,7 +258,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="px-2.5 py-1.5 text-[11px] font-medium text-[#5D4E54] bg-white border border-[#E5D7DC] rounded-full hover:border-[#B83B66] hover:text-[#B83B66] transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 text-[11px] font-medium text-[#5B5054] bg-white border border-[#DED4CA] hover:border-[#7A1F3D] hover:text-[#7A1F3D] transition-colors cursor-pointer"
                     >
                       {prompt}
                     </button>
@@ -267,12 +268,12 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
             </div>
 
             {/* Social forwarding strip */}
-            <div className="px-4 py-2 bg-white border-t border-[#F2E9EC] flex items-center gap-2">
+            <div className="px-4 py-2.5 bg-white border-t border-[#E8DFD6] flex items-center gap-2">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-white bg-[#25D366] rounded-full hover:brightness-95 transition"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold tracking-[0.04em] text-white bg-[#25D366] hover:brightness-95 transition"
               >
                 <span>Ir para o WhatsApp</span>
               </a>
@@ -280,7 +281,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#241B1E] bg-[#F6EFF1] rounded-full hover:bg-[#EFE1E6] transition"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold tracking-[0.04em] text-[#FAF7F4] bg-[#120D10] hover:bg-[#7A1F3D] transition"
               >
                 <span>Abrir Instagram</span>
               </a>
@@ -289,7 +290,7 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
             {/* Input bar */}
             <form
               onSubmit={handleSubmit}
-              className="p-2.5 bg-white border-t border-[#EAE0E3] flex items-center gap-2"
+              className="p-2.5 bg-white border-t border-[#E3DAD1] flex items-center gap-2"
             >
               <input
                 type="text"
@@ -297,13 +298,13 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Pergunte algo para a Bia..."
                 maxLength={400}
-                className="flex-1 px-3.5 py-2 text-xs bg-[#FCFAFB] border border-[#EAE0E3] rounded-full focus:outline-none focus:border-[#B83B66]"
+                className="flex-1 px-3.5 py-2 text-xs bg-[#FAF7F4] border border-[#DED4CA] focus:outline-none focus:border-[#7A1F3D]"
               />
               <button
                 type="submit"
                 disabled={sending || !input.trim()}
                 aria-label="Enviar mensagem"
-                className="w-9 h-9 rounded-full bg-[#B83B66] text-white flex items-center justify-center hover:bg-[#9C2F55] disabled:opacity-45 transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 bg-[#120D10] text-[#FAF7F4] flex items-center justify-center hover:bg-[#7A1F3D] disabled:opacity-45 transition-colors cursor-pointer shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -315,22 +316,23 @@ export function FloatingWidgets({ settings }: FloatingWidgetsProps) {
         <button
           type="button"
           onClick={() => setChatOpen((prev) => !prev)}
-          aria-label={chatOpen ? 'Fechar Bia' : 'Falar com Bia, consultora Isa Baby'}
-          className="group inline-flex items-center gap-2.5 p-1 pr-3.5 bg-white/95 backdrop-blur-md border border-[#E5D4DA] rounded-full shadow-[0_10px_28px_rgba(30,21,24,0.16)] hover:border-[#B83B66] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+          aria-label={chatOpen ? 'Fechar Bia' : `Falar com Bia, consultora ${settings.storeName}`}
+          className="group touch-manipulation inline-flex items-center gap-2.5 p-1 pr-3.5 sm:pr-4 bg-[#120D10]/94 backdrop-blur-md border border-[#D9C3A1]/40 rounded-full shadow-[0_12px_30px_rgba(18,13,16,0.28)] hover:border-[#E7CBA0] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#F1D5DF] shrink-0">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-1 ring-[#E7CBA0]/70 shrink-0">
             <img
               src={BIA_AVATAR}
               alt="Bia"
+              decoding="async"
               className="w-full h-full object-cover object-top"
             />
           </span>
           <span className="text-left leading-tight">
-            <span className="block text-xs font-semibold text-[#1E1518] group-hover:text-[#B83B66] transition-colors">
+            <span className="block text-xs font-semibold text-[#FAF7F4] group-hover:text-[#E7CBA0] transition-colors">
               Bia
             </span>
-            <span className="block text-[10px] text-[#6E5F64]">
-              {chatOpen ? 'Fechar' : 'Ajuda'}
+            <span className="block text-[10px] text-[#C8B9B2]">
+              {chatOpen ? 'Fechar' : 'Consultora'}
             </span>
           </span>
         </button>

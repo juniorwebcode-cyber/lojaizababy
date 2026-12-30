@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
+import zlib from 'zlib';
 import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from './src/data/seed.ts';
 import {
   DEFAULT_CATEGORIES,
@@ -28,7 +29,7 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@x.com').trim().toLowerCas
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin4321';
 const SESSION_SECRET =
   process.env.SESSION_SECRET ||
-  crypto.createHash('sha256').update(`isa-baby-session:${ADMIN_EMAIL}:${process.env.APP_URL || 'local'}`).digest('hex');
+  crypto.createHash('sha256').update(`encantada-session:${ADMIN_EMAIL}:${process.env.APP_URL || 'local'}`).digest('hex');
 
 const VALID_STATUSES = new Set<OrderStatus>(['pendente', 'producao', 'enviado', 'concluido', 'cancelado']);
 const VALID_PAYMENTS = new Set<PaymentMethod>(['pix', 'cartao', 'dinheiro', 'debito', 'credito', 'whatsapp']);
@@ -46,6 +47,9 @@ function ensureDirs(): void {
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
+let cachedStore: StoreData | null = null;
+let cachedStoreMtime = 0;
+
 function readStore(): StoreData {
   ensureDirs();
   if (!fs.existsSync(STORE_FILE)) {
@@ -57,22 +61,31 @@ function readStore(): StoreData {
       nextOrderSeq: 1001,
     };
     fs.writeFileSync(STORE_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    cachedStore = initial;
+    cachedStoreMtime = fs.statSync(STORE_FILE).mtimeMs;
     return initial;
   }
   try {
+    const stat = fs.statSync(STORE_FILE);
+    if (cachedStore && stat.mtimeMs === cachedStoreMtime) {
+      return cachedStore;
+    }
     const raw = fs.readFileSync(STORE_FILE, 'utf8');
     const parsed = JSON.parse(raw) as Partial<StoreData>;
     const categories =
       Array.isArray(parsed.categories) && parsed.categories.length > 0
         ? parsed.categories
         : DEFAULT_CATEGORIES;
-    return {
+    const loaded: StoreData = {
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
       categories,
       products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS,
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       nextOrderSeq: typeof parsed.nextOrderSeq === 'number' ? parsed.nextOrderSeq : 1001,
     };
+    cachedStore = loaded;
+    cachedStoreMtime = stat.mtimeMs;
+    return loaded;
   } catch {
     const fallback: StoreData = {
       settings: DEFAULT_SETTINGS,
@@ -82,6 +95,8 @@ function readStore(): StoreData {
       nextOrderSeq: 1001,
     };
     fs.writeFileSync(STORE_FILE, JSON.stringify(fallback, null, 2), 'utf8');
+    cachedStore = fallback;
+    cachedStoreMtime = fs.statSync(STORE_FILE).mtimeMs;
     return fallback;
   }
 }
@@ -91,6 +106,12 @@ function writeStore(data: StoreData): void {
   const tmpFile = `${STORE_FILE}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tmpFile, STORE_FILE);
+  cachedStore = data;
+  try {
+    cachedStoreMtime = fs.statSync(STORE_FILE).mtimeMs;
+  } catch {
+    cachedStoreMtime = 0;
+  }
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -175,18 +196,34 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '8mb' }));
 
-  // Serve uploaded images explicitly (works in both dev and prod)
-  app.use('/uploads', express.static(UPLOADS_DIR));
+  // Fast caching headers for static images (cuts repeat load times to near 0ms)
+  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d', etag: true }));
+  app.use('/src/assets/images', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    next();
+  });
+  app.use('/assets/products', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    next();
+  });
 
-  // Public storefront data
-  app.get('/api/store', (_req, res) => {
+  // Public storefront data (served from RAM cache + gzip when supported)
+  app.get('/api/store', (req, res) => {
     const store = readStore();
     const activeProducts = store.products.filter((p) => p.active);
-    res.json({
+    const payload = JSON.stringify({
       settings: store.settings,
       categories: store.categories,
       products: activeProducts,
     });
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    if ((req.headers['accept-encoding'] || '').includes('gzip')) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.end(zlib.gzipSync(payload));
+      return;
+    }
+    res.end(payload);
   });
 
   // Public virtual assistant chat (Bia) powered by server-side Gemini Interactions API
@@ -195,7 +232,7 @@ async function startServer() {
     if (!apiKey) {
       res.status(503).json({
         error:
-          'A assistente está momentaneamente indisponível. Você pode falar agora mesmo pelo WhatsApp ou Instagram da Isa Baby.',
+          'A assistente está momentaneamente indisponível. Você pode falar agora mesmo pelo WhatsApp ou Instagram da Encantada.',
       });
       return;
     }
@@ -219,25 +256,28 @@ async function startServer() {
           )} | Atacado: R$ ${p.priceWholesale.toFixed(2)} (mín. ${
             p.minWholesaleQty
           } un.) | Tamanhos: ${p.sizes.join(', ')}${
-            p.allowPersonalization ? ' | Aceita personalização' : ''
+            p.allowPersonalization ? ' | Aceita embalagem presente ou observação' : ''
           }${p.videoUrl ? ' | Tem vídeo na vitrine' : ''}`
       )
       .join('\n');
 
-    const systemInstruction = `Você é a Bia, consultora humanizada e carinhosa da loja ${store.settings.storeName} (${store.settings.instagramHandle}).
-Responda sempre em português do Brasil, de forma simpática, objetiva (máximo 3 a 4 frases curtas por resposta) e prestativa.
+    const whatsappLine = store.settings.whatsappNumber
+      ? `- WhatsApp oficial: ${store.settings.whatsappDisplay || store.settings.whatsappNumber} (link: https://wa.me/${store.settings.whatsappNumber})`
+      : '- WhatsApp: disponível diretamente pelo botão oficial de WhatsApp aqui do site';
+
+    const systemInstruction = `Você é a Bia, consultora humanizada e acolhedora da loja ${store.settings.storeName} (${store.settings.instagramHandle}), especializada em lingerie, moda íntima e linha noite feminina.
+Responda sempre em português do Brasil, de forma elegante, simpática, objetiva (máximo 3 a 4 frases curtas por resposta) e prestativa.
 Use apenas as informações reais da loja abaixo:
 - Bio: ${store.settings.bio}
-- Cidade/Base: ${store.settings.cityState}
-- Pedido mínimo atacado padrão: ${store.settings.wholesaleMinQty} peças
-- Envio: Para todo o Brasil pelos Correios e transportadora com rastreio
-- Formas de pagamento: Pix, cartão de crédito/débito e combinar no WhatsApp
-- WhatsApp oficial: ${store.settings.whatsappDisplay} (link: https://wa.me/${store.settings.whatsappNumber})
+- Atendimento e envio: ${store.settings.cityState} — envio discreto com código de rastreio pelos Correios ou transportadora
+- Pedido mínimo atacado padrão: ${store.settings.wholesaleMinQty} peças (podendo variar modelos e tamanhos)
+- Formas de pagamento: Pix, cartão de crédito/débito e combinar no atendimento
+${whatsappLine}
 - Instagram oficial: ${store.settings.instagramHandle} (link: ${store.settings.instagramUrl})
 - Produtos disponíveis:
 ${catalogLines}
 
-Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar foto/nome para personalizar ou falar com uma atendente humana, encaminhe com carinho para o WhatsApp ou Instagram da Isa Baby usando linguagem natural.`;
+Sempre que a cliente quiser fechar pedido, consultar disponibilidade de tamanho (P, M, G, GG), negociar atacado, calcular frete ou falar com uma atendente humana, encaminhe com carinho para o Instagram (${store.settings.instagramHandle}) ou botão oficial do WhatsApp aqui do site.`;
 
     try {
       const ai = new GoogleGenAI({
@@ -688,14 +728,14 @@ Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar
     }
     const sizes = Array.isArray(body.sizes)
       ? body.sizes.map((s: unknown) => String(s).trim().slice(0, 40)).filter(Boolean).slice(0, 12)
-      : ['RN', 'P', 'M', 'G', 'GG'];
+      : ['P', 'M', 'G', 'GG'];
 
     const store = readStore();
     const validCatIds = new Set(store.categories.map((c) => c.id));
     const category =
       body.category && validCatIds.has(body.category)
         ? String(body.category)
-        : store.categories[0]?.id || 'bunda-rica';
+        : store.categories[0]?.id || 'conjuntos';
     let id = sanitizeSlug(body.id || name);
     if (store.products.some((p) => p.id === id)) {
       id = `${id}-${crypto.randomBytes(2).toString('hex')}`;
@@ -711,7 +751,11 @@ Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar
       priceRetail: Math.max(0, Number(body.priceRetail) || 0),
       priceWholesale: Math.max(0, Number(body.priceWholesale) || 0),
       minWholesaleQty: Math.max(1, Math.min(500, Math.floor(Number(body.minWholesaleQty) || 6))),
-      imageUrl: String(body.imageUrl || '/assets/products/bunda-rica-rosa-bebe.jpg').trim().slice(0, 500),
+      imageUrl: String(
+        body.imageUrl || '/src/assets/images/encantada_hero_lingerie_1798640120702.jpg'
+      )
+        .trim()
+        .slice(0, 500),
       videoUrl: rawVideo || undefined,
       sizes: sizes.length > 0 ? sizes : ['Único'],
       badge: body.badge ? String(body.badge).trim().slice(0, 60) : undefined,
@@ -806,7 +850,7 @@ Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar
     const store = readStore();
     const updated: StoreSettings = {
       ...store.settings,
-      storeName: String(body.storeName ?? store.settings.storeName).trim().slice(0, 100) || 'Isa Baby',
+      storeName: String(body.storeName ?? store.settings.storeName).trim().slice(0, 100) || 'Encantada',
       instagramHandle: String(body.instagramHandle ?? store.settings.instagramHandle).trim().slice(0, 60),
       instagramUrl: String(body.instagramUrl ?? store.settings.instagramUrl).trim().slice(0, 300),
       whatsappNumber: String(body.whatsappNumber ?? store.settings.whatsappNumber)
@@ -868,7 +912,19 @@ Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar
   // Mount Vite in dev or serve dist in production
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: '7d',
+        etag: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`) && /-[a-zA-Z0-9_-]{8}\./.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
@@ -881,7 +937,7 @@ Sempre que o cliente quiser fechar pedido, negociar atacado, pedir frete, enviar
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Isa Baby server listening on http://localhost:${PORT}`);
+    console.log(`Encantada server listening on http://localhost:${PORT}`);
   });
 }
 

@@ -25,15 +25,15 @@ export function getPaymentLabel(method: PaymentMethod): string {
 }
 
 export function buildWhatsAppOrderUrl(whatsappNumber: string, order: Order): string {
-  const digits = whatsappNumber.replace(/\D/g, '') || '5562984771536';
+  const digits = whatsappNumber.replace(/\D/g, '');
   const lines: string[] = [
     order.origin === 'pdv'
-      ? `Olá ${order.customerName}! Obrigada por comprar na Isa Baby. Segue seu comprovante *${order.orderNumber}*:`
-      : `Olá Isa Baby! Acabei de fazer o pedido *${order.orderNumber}* na loja:`,
+      ? `Olá ${order.customerName}! Obrigada por escolher a Encantada. Segue seu comprovante *${order.orderNumber}*:`
+      : `Olá Encantada! Acabei de fazer o pedido *${order.orderNumber}* na loja:`,
     '',
     ...order.items.map((item) => {
       const modeLabel = item.mode === 'atacado' ? 'Atacado' : 'Varejo';
-      const pers = item.personalization ? ` | Nome/Tema: ${item.personalization}` : '';
+      const pers = item.personalization ? ` | Detalhe: ${item.personalization}` : '';
       return `• ${item.quantity}x ${item.productName} (${item.size} · ${modeLabel})${pers} — ${formatBRL(
         item.unitPrice * item.quantity
       )}`;
@@ -58,12 +58,18 @@ export function buildWhatsAppOrderUrl(whatsappNumber: string, order: Order): str
   if (order.customerCep) lines.push(`*CEP:* ${order.customerCep}`);
   if (order.notes) lines.push(`*Obs:* ${order.notes}`);
 
-  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+  const encoded = encodeURIComponent(lines.join('\n'));
+  return digits
+    ? `https://wa.me/${digits}?text=${encoded}`
+    : `https://api.whatsapp.com/send?text=${encoded}`;
 }
 
 export function buildWhatsAppDirectUrl(whatsappNumber: string, message: string): string {
-  const digits = whatsappNumber.replace(/\D/g, '') || '5562984771536';
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  const digits = whatsappNumber.replace(/\D/g, '');
+  const encoded = encodeURIComponent(message);
+  return digits
+    ? `https://wa.me/${digits}?text=${encoded}`
+    : `https://api.whatsapp.com/send?text=${encoded}`;
 }
 
 export function getVideoEmbedInfo(url?: string):

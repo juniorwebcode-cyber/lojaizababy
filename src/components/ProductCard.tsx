@@ -1,5 +1,5 @@
 import { Eye, Heart, Play, ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { formatBRL, getVideoEmbedInfo } from '../lib/format.ts';
 import { DEFAULT_CATEGORIES, type Product, type StoreCategory } from '../types.ts';
 
@@ -12,7 +12,7 @@ interface ProductCardProps {
   onQuickAdd: (product: Product) => void;
 }
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   categories = DEFAULT_CATEGORIES,
   isFavorite,
@@ -30,10 +30,10 @@ export function ProductCard({
     <article
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-[#ECE2E6] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(36,27,30,0.08)] hover:border-[#DFCBD2]"
+      className="group flex flex-col bg-transparent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
     >
-      {/* Tall editorial portrait frame */}
-      <div className="relative aspect-[4/5] bg-[#F6EFF1] overflow-hidden">
+      {/* Sharp architectural gallery portrait frame */}
+      <div className="relative aspect-[3/4] bg-[#F2ECE6] overflow-hidden border border-[#E6DDD4]/70">
         <button
           type="button"
           onClick={() => onQuickView(product)}
@@ -44,11 +44,12 @@ export function ProductCard({
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
           />
 
-          {/* Muted inline video preview on desktop hover for uploaded/direct MP4/WebM */}
+          {/* Muted inline video preview on desktop hover */}
           {hovering && videoInfo.kind === 'direct' && (
             <video
               src={videoInfo.src}
@@ -62,80 +63,80 @@ export function ProductCard({
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#1E1518]/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            className="absolute inset-0 bg-gradient-to-t from-[#120D10]/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
           />
         </button>
 
-        {/* Quiet video indicator when product has a showcase video */}
+        {/* Quiet unboxed video trigger */}
         {hasVideo && (
           <button
             type="button"
             onClick={() => onQuickView(product)}
             aria-label={`Assistir vídeo de ${product.name}`}
-            className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#1E1518]/80 text-white text-[11px] font-medium backdrop-blur-md hover:bg-[#B83B66] transition-colors cursor-pointer"
+            className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#120D10]/82 text-[#FAF7F4] text-[11px] tracking-[0.06em] uppercase backdrop-blur-sm hover:bg-[#7A1F3D] transition-colors cursor-pointer"
           >
             <Play className="w-3 h-3 fill-current" />
             <span>Vídeo</span>
           </button>
         )}
 
-        {/* Quiet luxury wishlist toggle */}
+        {/* Discreet wishlist button */}
         <button
           type="button"
           onClick={() => onToggleFavorite(product.id)}
           aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-          className={`absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-300 cursor-pointer ${
+          className={`absolute top-3 right-3 w-9 h-9 flex items-center justify-center backdrop-blur-sm transition-colors duration-200 cursor-pointer ${
             isFavorite
-              ? 'bg-[#B83B66] text-white shadow-sm'
-              : 'bg-white/85 text-[#241B1E] hover:bg-white hover:text-[#B83B66]'
+              ? 'bg-[#7A1F3D] text-[#FAF7F4]'
+              : 'bg-[#FAF7F4]/85 text-[#161114] hover:bg-[#120D10] hover:text-[#FAF7F4]'
           }`}
         >
-          <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+          <Heart className={`w-4 h-4 stroke-[1.6] ${isFavorite ? 'fill-current' : ''}`} />
         </button>
 
-        {/* Floating desktop quick-action bar on hover */}
-        <div className="hidden md:flex items-center gap-2 absolute inset-x-3.5 bottom-3.5 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        {/* Desktop slide-up quick-buy bar */}
+        <div className="hidden md:flex items-center absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]">
           <button
             type="button"
             onClick={() => onQuickAdd(product)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium text-white bg-[#241B1E]/95 hover:bg-[#B83B66] backdrop-blur-sm rounded-full transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-4 text-[11px] font-medium tracking-[0.1em] uppercase text-[#FAF7F4] bg-[#120D10]/94 hover:bg-[#7A1F3D] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Adicionar</span>
+            <ShoppingBag className="w-3.5 h-3.5 stroke-[1.6]" />
+            <span>Adicionar à sacola</span>
           </button>
           <button
             type="button"
             onClick={() => onQuickView(product)}
             aria-label={`Visualizar ${product.name}`}
-            className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#241B1E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-12 py-3.5 bg-[#FAF7F4] hover:bg-[#E7CBA0] text-[#120D10] flex items-center justify-center border-l border-[#E3DAD1] transition-colors cursor-pointer shrink-0"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="w-4 h-4 stroke-[1.6]" />
           </button>
         </div>
       </div>
 
-      {/* Uniform editorial product metadata */}
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-[11px] tracking-[0.06em] uppercase text-[#7D6C72]">
+      {/* Minimalist couture product caption */}
+      <div className="pt-4 pb-2 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-[11px] tracking-[0.06em] text-[#7A6B6E]">
             {catLabel}
             {product.badge ? ` · ${product.badge}` : ''}
           </p>
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="text-left font-medium text-[15px] text-[#241B1E] hover:text-[#B83B66] transition-colors leading-snug line-clamp-2 cursor-pointer"
+            className="text-left font-display text-[21px] font-medium text-[#161114] hover:text-[#7A1F3D] transition-colors leading-[1.2] line-clamp-2 cursor-pointer"
           >
             {product.name}
           </button>
         </div>
 
-        <div className="flex items-end justify-between gap-3 pt-3 border-t border-[#F4ECEF]">
+        <div className="flex items-end justify-between gap-3 pt-3 border-t border-[#E6DDD4]">
           <div>
-            <p className="text-[16px] font-semibold text-[#241B1E] tabular-nums">
+            <p className="text-[15px] font-semibold text-[#161114] tabular-nums">
               {formatBRL(product.priceRetail)}
             </p>
-            <p className="text-[11px] text-[#6E5F64] tabular-nums mt-0.5">
+            <p className="text-[11px] text-[#75686B] tabular-nums mt-0.5">
               Atacado {formatBRL(product.priceWholesale)} ({product.minWholesaleQty}+ un.)
             </p>
           </div>
@@ -143,7 +144,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickAdd(product)}
-            className="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#B83B66] rounded-full hover:bg-[#9C2F55] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="md:hidden touch-manipulation inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] uppercase text-[#FAF7F4] bg-[#120D10] hover:bg-[#7A1F3D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Adicionar</span>
@@ -152,12 +153,12 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="hidden md:inline-flex items-center text-xs font-medium text-[#6E5F64] hover:text-[#B83B66] transition-colors whitespace-nowrap shrink-0 cursor-pointer nav-link-underline"
+            className="hidden md:inline-flex items-center text-[12px] tracking-[0.04em] text-[#685D60] hover:text-[#7A1F3D] transition-colors whitespace-nowrap shrink-0 cursor-pointer nav-link-underline"
           >
-            Detalhes
+            Ver peça
           </button>
         </div>
       </div>
     </article>
   );
-}
+});

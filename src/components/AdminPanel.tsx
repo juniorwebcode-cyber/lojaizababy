@@ -76,14 +76,14 @@ const EMPTY_FORM: {
   active: boolean;
 } = {
   name: '',
-  category: 'bunda-rica',
+  category: 'conjuntos',
   description: '',
-  priceRetail: '59.90',
-  priceWholesale: '42.00',
+  priceRetail: '89.90',
+  priceWholesale: '64.00',
   minWholesaleQty: '6',
-  imageUrl: '/assets/products/bunda-rica-rosa-bebe.jpg',
+  imageUrl: '/src/assets/images/encantada_hero_lingerie_1798640120702.jpg',
   videoUrl: '',
-  sizes: 'RN, P, M, G, GG',
+  sizes: 'P, M, G, GG',
   badge: '',
   stock: '20',
   allowPersonalization: false,
@@ -209,7 +209,7 @@ export function AdminPanel({
   const openNewProduct = () => {
     setForm({
       ...EMPTY_FORM,
-      category: categories[0]?.id || 'bunda-rica',
+      category: categories[0]?.id || 'conjuntos',
     });
     setEditingProduct(true);
   };
@@ -434,7 +434,7 @@ export function AdminPanel({
       priceRetail: Number(form.priceRetail.replace(',', '.')) || 0,
       priceWholesale: Number(form.priceWholesale.replace(',', '.')) || 0,
       minWholesaleQty: Math.max(1, Number(form.minWholesaleQty) || 6),
-      imageUrl: form.imageUrl.trim() || '/assets/products/bunda-rica-rosa-bebe.jpg',
+      imageUrl: form.imageUrl.trim() || '/src/assets/images/encantada_hero_lingerie_1798640120702.jpg',
       videoUrl: form.videoUrl.trim(),
       sizes: form.sizes
         .split(',')
@@ -591,15 +591,15 @@ export function AdminPanel({
       className="fixed inset-0 z-50 bg-[#FCFAFB] flex flex-col overflow-hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="Painel Administrativo Isa Baby"
+      aria-label="Painel Administrativo Encantada"
     >
       {/* Top admin bar */}
       <div className="bg-white border-b border-[#EAE0E3] px-6 h-16 flex items-center justify-between gap-4 shrink-0 print:hidden">
         <div className="flex items-center gap-3 min-w-0">
           <img
-            src="/assets/products/logo-isa-baby.png"
-            alt="Isa Baby"
-            className="w-8 h-8 rounded-full object-contain bg-[#FFF4F7] ring-1 ring-[#EAE0E3] shrink-0"
+            src="/assets/products/logo-encantada.png"
+            alt="Encantada"
+            className="w-8 h-8 rounded-full object-cover bg-[#F972BE] ring-1 ring-[#EAE0E3] shrink-0"
           />
           <span className="font-display text-xl font-bold text-[#241B1E] whitespace-nowrap">
             Painel Admin
@@ -1577,7 +1577,7 @@ export function AdminPanel({
                                 o.customerPhone.startsWith('55')
                                   ? o.customerPhone
                                   : `55${o.customerPhone.replace(/\D/g, '')}`,
-                                `Olá ${o.customerName}! Aqui é da Isa Baby sobre ${
+                                `Olá ${o.customerName}! Aqui é da Encantada sobre ${
                                   o.origin === 'pdv' ? 'sua compra' : 'seu pedido'
                                 } ${o.orderNumber}.`
                               )}
@@ -1675,6 +1675,7 @@ export function AdminPanel({
                   <input
                     value={settings.whatsappNumber}
                     onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                    placeholder="Ex.: 5511999999999 (DDI + DDD + número)"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FCFAFB] border border-[#EAE0E3] rounded-lg tabular-nums focus:outline-none focus:border-[#B83B66]"
                   />
                 </div>
@@ -1685,6 +1686,7 @@ export function AdminPanel({
                   <input
                     value={settings.whatsappDisplay}
                     onChange={(e) => setSettings({ ...settings, whatsappDisplay: e.target.value })}
+                    placeholder="Ex.: (11) 99999-9999"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FCFAFB] border border-[#EAE0E3] rounded-lg focus:outline-none focus:border-[#B83B66]"
                   />
                 </div>
@@ -1787,7 +1789,7 @@ export function AdminPanel({
                 </h2>
                 <p className="text-sm text-[#6E5F64] mt-1">
                   Seu projeto Firebase Firestore e as regras de segurança já foram provisionados
-                  automaticamente para a loja Isa Baby.
+                  automaticamente para a loja Encantada.
                 </p>
               </div>
 

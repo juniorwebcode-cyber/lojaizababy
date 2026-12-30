@@ -19,7 +19,7 @@ export function useScrollReveal(deps: unknown[] = []) {
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 90px 0px' }
     );
 
     els.forEach((el) => {
@@ -28,10 +28,10 @@ export function useScrollReveal(deps: unknown[] = []) {
       }
     });
 
-    // Safety fallback so nothing ever stays invisible on short viewports
+    // Safety fallback so nothing ever stays invisible during rapid scroll
     const fallback = window.setTimeout(() => {
       els.forEach((el) => el.classList.add('is-visible'));
-    }, 1200);
+    }, 650);
 
     return () => {
       observer.disconnect();

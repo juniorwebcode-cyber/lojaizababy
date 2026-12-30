@@ -105,34 +105,34 @@ export interface CategoryInfo {
 
 export const DEFAULT_CATEGORIES: StoreCategory[] = [
   {
-    id: 'bunda-rica',
-    label: 'Bunda Rica',
-    subtitle: 'Babados em renda e laços de cetim',
-    imageUrl: '/assets/products/bunda-rica-vermelho-laco.jpg',
+    id: 'conjuntos',
+    label: 'Conjuntos em Renda',
+    subtitle: 'Renda Chantilly e acabamento delicado',
+    imageUrl: '/src/assets/images/encantada_noir_collection_1798640746738.jpg',
   },
   {
-    id: 'tematicos',
-    label: 'Temáticos',
-    subtitle: 'Brasil, Natal, futebol e personagens',
-    imageUrl: '/assets/products/bunda-rica-brasil.jpg',
+    id: 'linha-noite',
+    label: 'Linha Noite & Cetim',
+    subtitle: 'Camisolas, robes e toque de seda',
+    imageUrl: '/src/assets/images/encantada_ivory_bridal_1798640745469.jpg',
+  },
+  {
+    id: 'bodies',
+    label: 'Bodies & Corsets',
+    subtitle: 'Silhueta estruturada e presença atemporal',
+    imageUrl: '/src/assets/images/encantada_body_renda_1798640122211.jpg',
   },
   {
     id: 'calcinhas',
-    label: 'Calcinhas',
-    subtitle: 'Avulsas e kits no atacado',
-    imageUrl: '/assets/products/calcinhas-rosa-cetim.jpg',
+    label: 'Calcinhas & Kits',
+    subtitle: 'Conforto diário e caixas presenteáveis',
+    imageUrl: '/src/assets/images/encantada_kit_calcinhas_1798640121840.jpg',
   },
   {
-    id: 'bolsas',
-    label: 'Bolsas & Estojos',
-    subtitle: 'Estojos, nécessaires e lembrancinhas',
-    imageUrl: '/assets/products/bolsa-moranguinho.jpg',
-  },
-  {
-    id: 'lacos',
-    label: 'Laços & Tiaras',
-    subtitle: 'Acessórios delicados feitos à mão',
-    imageUrl: '/assets/products/laco-rose-perolas.jpg',
+    id: 'especiais',
+    label: 'Edição Couture',
+    subtitle: 'Marsala bordado, pérolas e detalhes nobres',
+    imageUrl: '/src/assets/images/encantada_campaign_editorial_1798640745128.jpg',
   },
 ];
 
@@ -142,28 +142,48 @@ export const CATEGORIES: CategoryInfo[] = [
 ];
 
 export const GALLERY_PRESETS: { url: string; label: string }[] = [
-  { url: '/assets/products/bunda-rica-melancia.jpg', label: 'Bunda Rica Melancia' },
-  { url: '/assets/products/bunda-rica-brasil.jpg', label: 'Bunda Rica Brasil' },
-  { url: '/assets/products/bunda-rica-rosa-bebe.jpg', label: 'Bunda Rica Rosa Bebê' },
-  { url: '/assets/products/bunda-rica-rose-laco.jpg', label: 'Bunda Rica Rosé com Laço' },
-  { url: '/assets/products/bunda-rica-vermelho-laco.jpg', label: 'Bunda Rica Vermelho' },
-  { url: '/assets/products/bunda-rica-vermelho-luxo.jpg', label: 'Bunda Rica Vermelho Luxo' },
-  { url: '/assets/products/bunda-rica-morango-vermelho.jpg', label: 'Bunda Rica Morango Vermelho' },
-  { url: '/assets/products/bunda-rica-morango-branco.jpg', label: 'Bunda Rica Morango Branco' },
-  { url: '/assets/products/bunda-rica-copa-verde.jpg', label: 'Bunda Rica Copa Verde' },
-  { url: '/assets/products/bebe-meu-primeiro-natal.jpg', label: 'Modelo Meu Primeiro Natal' },
-  { url: '/assets/products/conjunto-meu-primeiro-natal.jpg', label: 'Conjunto Meu Primeiro Natal' },
-  { url: '/assets/products/conjunto-dragon-ball.jpg', label: 'Conjunto Dragon Ball' },
-  { url: '/assets/products/conjunto-brasil-saia-azul.jpg', label: 'Conjunto Brasil Saia Azul' },
-  { url: '/assets/products/kit-brasil-personalizado.jpg', label: 'Kit Brasil Personalizado' },
-  { url: '/assets/products/conjunto-futebol-santos.jpg', label: 'Conjunto Futebol Personalizado' },
-  { url: '/assets/products/calcinhas-atacado.jpg', label: 'Kit Calcinhas Atacado' },
-  { url: '/assets/products/calcinhas-rosa-cetim.jpg', label: 'Calcinhas Rosa Cetim' },
-  { url: '/assets/products/bolsa-moranguinho.jpg', label: 'Bolsas Moranguinho' },
-  { url: '/assets/products/estojo-personalizado.jpg', label: 'Estojos Personalizados' },
-  { url: '/assets/products/necessaire-professores.jpg', label: 'Nécessaires Personalizadas' },
-  { url: '/assets/products/enfeite-cabelo-lilas.jpg', label: 'Enfeite de Cabelo Lilás' },
-  { url: '/assets/products/tiara-borboletas.jpg', label: 'Tiara Borboletas' },
-  { url: '/assets/products/laco-rose-perolas.jpg', label: 'Laço Rosé Pérolas' },
-  { url: '/assets/products/atelie-costura.jpg', label: 'Ateliê Isa Baby' },
+  {
+    url: '/src/assets/images/encantada_campaign_hero_1798640744803.jpg',
+    label: 'Campanha Maison Chantilly',
+  },
+  {
+    url: '/src/assets/images/encantada_campaign_editorial_1798640745128.jpg',
+    label: 'Editorial Marsala & Pérolas',
+  },
+  {
+    url: '/src/assets/images/encantada_noir_collection_1798640746738.jpg',
+    label: 'Coleção Noir Chantilly',
+  },
+  {
+    url: '/src/assets/images/encantada_ivory_bridal_1798640745469.jpg',
+    label: 'Camisola Ivory Bridal',
+  },
+  {
+    url: '/src/assets/images/encantada_hero_lingerie_1798640120702.jpg',
+    label: 'Conjunto Champagne Blush',
+  },
+  {
+    url: '/src/assets/images/encantada_conjunto_renda_preto_1798640123284.jpg',
+    label: 'Conjunto Noir Renda & Laços',
+  },
+  {
+    url: '/src/assets/images/encantada_conjunto_vinho_1798640122157.jpg',
+    label: 'Conjunto Marsala Bordado',
+  },
+  {
+    url: '/src/assets/images/encantada_linha_noite_cetim_1798640121829.jpg',
+    label: 'Short Doll & Robe Cetim',
+  },
+  {
+    url: '/src/assets/images/encantada_body_renda_1798640122211.jpg',
+    label: 'Body Renda Rosé Antigo',
+  },
+  {
+    url: '/src/assets/images/encantada_kit_calcinhas_1798640121840.jpg',
+    label: 'Kit Trio Calcinhas Luxe',
+  },
+  {
+    url: '/assets/products/logo-encantada.png',
+    label: 'Logotipo Oficial Encantada',
+  },
 ];

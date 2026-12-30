@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
-import { buildWhatsAppDirectUrl, formatBRL } from '../lib/format.ts';
+import { ArrowRight, ArrowUpRight, Instagram } from 'lucide-react';
+import { formatBRL } from '../lib/format.ts';
 import type { Product, StoreSettings } from '../types.ts';
 
 interface HeroSectionProps {
@@ -9,14 +9,14 @@ interface HeroSectionProps {
 }
 
 const MARQUEE_ITEMS = [
-  'Conjuntos Bunda Rica',
-  'Confecção Própria',
-  'Calcinhas de Renda',
-  'Looks de Mesversário',
-  'Laços de Cetim & Pérolas',
-  'Bolsas & Estojos Personalizados',
+  'Renda Chantilly Francesa',
+  'Linha Noite & Cetim',
+  'Bodies & Corsets',
+  'Edição Couture com Pérolas',
+  'Kits Presenteáveis',
+  'Modelagem P ao GG',
   'Atacado e Varejo',
-  'Envio para Todo o Brasil',
+  'Embalagem Discreta Nacional',
 ];
 
 export function HeroSection({
@@ -25,177 +25,143 @@ export function HeroSection({
   onSelectProduct,
 }: HeroSectionProps) {
   return (
-    <section
-      id="inicio"
-      className="relative overflow-hidden bg-[radial-gradient(ellipse_80%_70%_at_78%_18%,#F9E8EF_0%,#FCFAFB_58%,#FFFFFF_100%)] border-b border-[#EAE0E3]"
-    >
-      {/* Delicate architectural hairline arcs in the background */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 720"
-        fill="none"
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-45"
-      >
-        <circle cx="1020" cy="180" r="360" stroke="#E5CCD5" strokeWidth="0.8" />
-        <circle cx="1020" cy="180" r="460" stroke="#EFE0E6" strokeWidth="0.7" />
-        <circle cx="110" cy="640" r="240" stroke="#EFE0E6" strokeWidth="0.7" />
-      </svg>
+    <section id="inicio" className="relative bg-[#120D10] text-[#FAF7F4] overflow-hidden">
+      {/* Full-bleed luxury campaign photography with measured editorial scrim */}
+      <div className="relative min-h-[78vh] lg:min-h-[84vh] flex items-end lg:items-center">
+        <img
+          src="/src/assets/images/encantada_campaign_hero_1798640744803.jpg"
+          alt="Campanha Maison Encantada — Lingerie em renda Chantilly e seda sobre mármore"
+          decoding="async"
+          fetchPriority="high"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01] animate-fade-in"
+        />
 
-      <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-10 pb-14 md:pt-14 md:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Left editorial headline column */}
-          <div className="lg:col-span-6 space-y-7">
-            <div className="flex items-center gap-3 animate-fade-up">
-              <span className="h-[1px] w-8 bg-[#B83B66]" aria-hidden="true" />
-              <span className="text-[12px] tracking-[0.14em] uppercase text-[#7A5E68] font-medium">
-                Ateliê {settings.storeName} · {settings.instagramHandle}
+        {/* Dual measured scrim for crisp >= 4.5:1 editorial legibility */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E0A0C]/90 via-[#120D10]/58 to-[#120D10]/18"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#120D10]/85 via-transparent to-[#120D10]/25"
+        />
+
+        <div className="relative z-10 w-full max-w-[1360px] mx-auto px-5 md:px-10 py-16 md:py-24 flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+          {/* Primary editorial campaign focal anchor */}
+          <div className="max-w-[640px] space-y-7">
+            <div className="flex items-center gap-3.5 animate-fade-up">
+              <span className="h-[1px] w-10 bg-[#D9C3A1]" aria-hidden="true" />
+              <span className="text-[12px] tracking-[0.14em] text-[#E6D6BC] font-normal">
+                {settings.storeName} · Lingerie &amp; Moda Íntima · {settings.instagramHandle}
               </span>
             </div>
 
-            <h1 className="font-display text-[clamp(2.5rem,5vw,4.35rem)] font-medium leading-[1.06] tracking-[-0.025em] text-[#1E1518] text-balance animate-fade-up-delay-1">
-              Moda bebê artesanal{' '}
-              <em className="italic font-normal text-[#B83B66]">feita à mão</em> para
-              encantar.
+            <h1 className="font-display text-[clamp(2.35rem,6vw,5rem)] font-normal leading-[1.03] tracking-[-0.015em] text-[#FAF7F4] text-balance animate-fade-up-delay-1">
+              Seda, renda e <em className="italic font-normal text-[#E7CBA0]">presença</em> em
+              cada silhueta.
             </h1>
 
-            <p className="text-[16px] md:text-[17px] text-[#5D4E54] leading-[1.68] max-w-[500px] animate-fade-up-delay-2">
+            <p className="text-[15px] md:text-[16px] text-[#E8DDD6]/90 leading-[1.7] max-w-[490px] font-normal animate-fade-up-delay-2">
               {settings.heroSubtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1 animate-fade-up-delay-3">
+            <div className="flex flex-wrap items-center gap-5 pt-2 animate-fade-up-delay-3">
               <a
                 href="#colecao"
-                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-medium text-white bg-[#241B1E] rounded-full hover:bg-[#B83B66] transition-all duration-300 shadow-[0_8px_24px_rgba(36,27,30,0.16)] hover:shadow-[0_10px_28px_rgba(184,59,102,0.28)] whitespace-nowrap"
+                className="group inline-flex items-center gap-3 px-8 py-3.5 text-[12px] font-medium tracking-[0.09em] uppercase text-[#120D10] bg-[#FAF7F4] hover:bg-[#E7CBA0] transition-colors duration-300 whitespace-nowrap"
               >
                 <span>Explorar coleção</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <ArrowRight className="w-4 h-4 stroke-[1.6] transition-transform duration-300 group-hover:translate-x-1" />
               </a>
 
               <a
-                href={buildWhatsAppDirectUrl(
-                  settings.whatsappNumber,
-                  `Olá ${settings.storeName}! Vim pela loja online e gostaria de tirar uma dúvida.`
-                )}
+                href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-[#241B1E] bg-white/80 backdrop-blur-sm border border-[#DFCFD5] rounded-full hover:border-[#B83B66] hover:text-[#B83B66] transition-all duration-300 whitespace-nowrap"
+                className="nav-link-underline inline-flex items-center gap-2 py-2 text-[13px] font-normal tracking-[0.03em] text-[#FAF7F4]/90 hover:text-[#E7CBA0] transition-colors whitespace-nowrap"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>Pedir no WhatsApp</span>
+                <Instagram className="w-4 h-4 stroke-[1.6]" />
+                <span>Acompanhar {settings.instagramHandle}</span>
               </a>
-            </div>
-
-            {/* Quiet editorial credentials strip */}
-            <div className="grid grid-cols-3 gap-6 pt-7 border-t border-[#EAE0E3] max-w-[500px] animate-fade-up-delay-3">
-              <div>
-                <p className="font-display text-2xl font-semibold text-[#1E1518] tabular-nums leading-none">
-                  {settings.postsCount}
-                </p>
-                <p className="text-[11px] text-[#6E5F64] mt-1.5 tracking-[0.02em]">
-                  Publicações reais
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-semibold text-[#1E1518] tabular-nums leading-none">
-                  {settings.wholesaleMinQty}+ pçs
-                </p>
-                <p className="text-[11px] text-[#6E5F64] mt-1.5 tracking-[0.02em]">
-                  Preço de atacado
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-semibold text-[#1E1518] leading-none">
-                  Brasil
-                </p>
-                <p className="text-[11px] text-[#6E5F64] mt-1.5 tracking-[0.02em]">
-                  Envio nacional
-                </p>
-              </div>
             </div>
           </div>
 
-          {/* Right editorial arch gallery mosaic */}
-          <div className="lg:col-span-6 relative">
-            <div className="grid grid-cols-12 gap-4 items-end">
-              {/* Primary tall arch-crowned portrait */}
-              <div className="col-span-7 relative animate-fade-in">
-                <div className="rounded-t-[180px] rounded-b-[24px] p-2 bg-white border border-[#E6D6DC] shadow-[0_24px_60px_rgba(36,27,30,0.09)]">
-                  <div className="aspect-[3/4] rounded-t-[172px] rounded-b-[18px] overflow-hidden bg-[#F6EFF1] relative group">
-                    <img
-                      src="/assets/products/bebe-meu-primeiro-natal.jpg"
-                      alt="Bebê vestindo conjunto Meu Primeiro Natal Isa Baby"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                    />
-                  </div>
-                </div>
-
-                {/* Clickable editorial spotlight card */}
-                {spotlightProduct && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectProduct(spotlightProduct)}
-                    className="hidden sm:flex animate-soft-float absolute -left-6 bottom-6 items-center gap-3 p-2.5 pr-4 bg-white/95 backdrop-blur-md border border-[#E8D8DE] rounded-2xl shadow-[0_14px_36px_rgba(36,27,30,0.12)] hover:border-[#B83B66] transition-colors text-left cursor-pointer max-w-[235px]"
-                  >
-                    <img
-                      src={spotlightProduct.imageUrl}
-                      alt={spotlightProduct.name}
-                      className="w-12 h-12 rounded-xl object-cover bg-[#F6EFF1] shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[10px] tracking-[0.08em] uppercase text-[#B83B66] font-medium">
-                        Destaque
-                      </p>
-                      <p className="text-xs font-semibold text-[#1E1518] truncate">
-                        {spotlightProduct.name}
-                      </p>
-                      <p className="text-xs font-medium text-[#6E5F64] tabular-nums">
-                        {formatBRL(spotlightProduct.priceRetail)}
-                      </p>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#6E5F64] shrink-0" />
-                  </button>
-                )}
+          {/* Minimalist couture campaign piece preview (bottom-right desktop) */}
+          {spotlightProduct && (
+            <button
+              type="button"
+              onClick={() => onSelectProduct(spotlightProduct)}
+              className="hidden lg:flex animate-soft-float group items-center gap-4 p-3 pr-5 bg-[#120D10]/78 backdrop-blur-md border border-[#FAF7F4]/18 hover:border-[#D9C3A1]/70 transition-colors text-left cursor-pointer max-w-[310px] shrink-0"
+            >
+              <div className="w-[74px] h-[94px] overflow-hidden bg-[#231A1F] shrink-0">
+                <img
+                  src={spotlightProduct.imageUrl}
+                  alt={spotlightProduct.name}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
               </div>
-
-              {/* Secondary stacked editorial frames */}
-              <div className="col-span-5 flex flex-col gap-4 animate-fade-up-delay-2">
-                <div className="p-1.5 bg-white rounded-2xl border border-[#E6D6DC] shadow-[0_16px_38px_rgba(36,27,30,0.07)]">
-                  <div className="aspect-[4/4] rounded-xl overflow-hidden bg-[#F6EFF1] group">
-                    <img
-                      src="/assets/products/bunda-rica-melancia.jpg"
-                      alt="Conjunto Bunda Rica Melancia Isa Baby"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                    />
-                  </div>
-                </div>
-                <div className="p-1.5 bg-white rounded-2xl border border-[#E6D6DC] shadow-[0_16px_38px_rgba(36,27,30,0.07)]">
-                  <div className="aspect-[4/4] rounded-xl overflow-hidden bg-[#F6EFF1] group">
-                    <img
-                      src="/assets/products/bunda-rica-rose-laco.jpg"
-                      alt="Conjunto Bunda Rica Rosé Personalizado Isa Baby"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                    />
-                  </div>
-                </div>
+              <div className="min-w-0 space-y-1">
+                <p className="text-[11px] tracking-[0.12em] uppercase text-[#D9C3A1]">
+                  Peça da Campanha
+                </p>
+                <p className="font-display text-[19px] leading-snug text-[#FAF7F4] line-clamp-2">
+                  {spotlightProduct.name}
+                </p>
+                <p className="text-[12px] text-[#E6D6BC]/85 tabular-nums pt-0.5 inline-flex items-center gap-1.5">
+                  <span>{formatBRL(spotlightProduct.priceRetail)}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#D9C3A1] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </p>
               </div>
-            </div>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Full-width quiet credentials bar below campaign fold */}
+      <div className="border-t border-[#FAF7F4]/12 bg-[#161013]">
+        <div className="max-w-[1360px] mx-auto px-5 md:px-10 py-6 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 divide-y sm:divide-y-0 sm:divide-x divide-[#FAF7F4]/10">
+          <div className="pt-2 sm:pt-0">
+            <p className="font-display text-2xl text-[#FAF7F4] font-normal tracking-[0.02em]">
+              P ao GG
+            </p>
+            <p className="text-[12px] text-[#C8B9B2] mt-0.5">
+              Modelagem anatômica com forro 100% algodão
+            </p>
+          </div>
+          <div className="pt-5 sm:pt-0 sm:pl-10">
+            <p className="font-display text-2xl text-[#FAF7F4] font-normal tracking-[0.02em] tabular-nums">
+              {settings.wholesaleMinQty}+ peças
+            </p>
+            <p className="text-[12px] text-[#C8B9B2] mt-0.5">
+              Tabela diferenciada para revendedoras no atacado
+            </p>
+          </div>
+          <div className="pt-5 sm:pt-0 sm:pl-10">
+            <p className="font-display text-2xl text-[#FAF7F4] font-normal tracking-[0.02em]">
+              Envio Discreto
+            </p>
+            <p className="text-[12px] text-[#C8B9B2] mt-0.5">
+              Embalagem neutra com rastreio para todo o Brasil
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Subtle luxury marquee strip */}
-      <div className="border-t border-[#EAE0E3] bg-white/80 backdrop-blur-sm py-3.5 overflow-hidden select-none">
-        <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
+      {/* Subtle hairline maison marquee */}
+      <div className="border-t border-[#FAF7F4]/10 bg-[#FAF7F4] text-[#4C4246] py-3.5 overflow-hidden select-none">
+        <div className="animate-marquee flex items-center gap-12 whitespace-nowrap">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
             <span
               key={`${item}-${idx}`}
-              className="inline-flex items-center gap-10 text-[12px] tracking-[0.1em] uppercase text-[#6E5F64] font-medium"
+              className="inline-flex items-center gap-12 text-[11px] tracking-[0.14em] uppercase font-normal"
             >
               <span>{item}</span>
-              <span aria-hidden="true" className="w-1 h-1 rounded-full bg-[#C98DA2]" />
+              <span aria-hidden="true" className="text-[#B08D57] text-[10px]">
+                ◆
+              </span>
             </span>
           ))}
         </div>

@@ -12,15 +12,25 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { AdminLoginModal } from './components/AdminLoginModal.tsx';
-import { AdminPanel } from './components/AdminPanel.tsx';
-import { CartDrawer } from './components/CartDrawer.tsx';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { CinematicIntro } from './components/CinematicIntro.tsx';
 import { FloatingWidgets } from './components/FloatingWidgets.tsx';
 import { Header } from './components/Header.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
-import { ProductModal } from './components/ProductModal.tsx';
+
+const AdminLoginModal = lazy(() =>
+  import('./components/AdminLoginModal.tsx').then((m) => ({ default: m.AdminLoginModal }))
+);
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel.tsx').then((m) => ({ default: m.AdminPanel }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer.tsx').then((m) => ({ default: m.CartDrawer }))
+);
+const ProductModal = lazy(() =>
+  import('./components/ProductModal.tsx').then((m) => ({ default: m.ProductModal }))
+);
 import { CLIENT_HIGHLIGHTS, DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from './data/seed.ts';
 import { useScrollReveal } from './hooks/useScrollReveal.ts';
 import { syncOrderToFirestore, testConnection } from './lib/firebase.ts';
@@ -35,16 +45,16 @@ import {
   type StoreSettings,
 } from './types.ts';
 
-const CART_STORAGE_KEY = 'isa_baby_bag_v1';
-const FAVORITES_STORAGE_KEY = 'isa_baby_favorites_v1';
-const ADMIN_TOKEN_KEY = 'isa_baby_admin_token';
+const CART_STORAGE_KEY = 'encantada_bag_v1';
+const FAVORITES_STORAGE_KEY = 'encantada_favorites_v1';
+const ADMIN_TOKEN_KEY = 'encantada_admin_token';
 
 const FALLBACK_CATEGORY_IMAGES: Record<string, string> = {
-  'bunda-rica': '/assets/products/bunda-rica-vermelho-laco.jpg',
-  tematicos: '/assets/products/bunda-rica-brasil.jpg',
-  calcinhas: '/assets/products/calcinhas-rosa-cetim.jpg',
-  bolsas: '/assets/products/bolsa-moranguinho.jpg',
-  lacos: '/assets/products/laco-rose-perolas.jpg',
+  conjuntos: '/src/assets/images/encantada_noir_collection_1798640746738.jpg',
+  'linha-noite': '/src/assets/images/encantada_ivory_bridal_1798640745469.jpg',
+  bodies: '/src/assets/images/encantada_body_renda_1798640122211.jpg',
+  calcinhas: '/src/assets/images/encantada_kit_calcinhas_1798640121840.jpg',
+  especiais: '/src/assets/images/encantada_campaign_editorial_1798640745128.jpg',
 };
 
 function loadInitialCart(): CartItem[] {
@@ -74,6 +84,7 @@ export default function App() {
   const [categories, setCategories] = useState<StoreCategory[]>(DEFAULT_CATEGORIES);
   const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
   const [bannerVisible, setBannerVisible] = useState(true);
+  const [introVisible, setIntroVisible] = useState(true);
 
   const [category, setCategory] = useState<ProductCategory | 'todos' | 'favoritos'>('todos');
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,10 +105,10 @@ export default function App() {
   );
   const [adminEmail, setAdminEmail] = useState<string>('');
 
-  const showToast = (text: string) => {
+  const showToast = useCallback((text: string) => {
     setToast(text);
     setTimeout(() => setToast((prev) => (prev === text ? null : prev)), 3000);
-  };
+  }, []);
 
   const loadStore = async () => {
     try {
@@ -146,13 +157,13 @@ export default function App() {
 
   useScrollReveal([products.length, category]);
 
-  const handleToggleFavorite = (productId: string) => {
+  const handleToggleFavorite = useCallback((productId: string) => {
     setFavorites((prev) => {
       const exists = prev.includes(productId);
       showToast(exists ? 'Removido dos favoritos' : 'Salvo nos seus favoritos');
       return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
     });
-  };
+  }, [showToast]);
 
   const handleSelectEditorialCategory = (catId: ProductCategory) => {
     setCategory(catId);
@@ -197,7 +208,7 @@ export default function App() {
     setAdminPanelOpen(false);
   };
 
-  const handleAddToBag = ({
+  const handleAddToBag = useCallback(({
     product,
     size,
     quantity,
@@ -239,18 +250,18 @@ export default function App() {
       ];
     });
     showToast(`${product.name} adicionado à sacola`);
-  };
+  }, [showToast]);
 
-  const handleQuickAdd = (product: Product) => {
+  const handleQuickAdd = useCallback((product: Product) => {
     handleAddToBag({
       product,
       size: product.sizes[0] || 'Único',
       quantity: 1,
       mode: 'varejo',
     });
-  };
+  }, [handleAddToBag]);
 
-  const handleUpdateQty = (key: string, delta: number) => {
+  const handleUpdateQty = useCallback((key: string, delta: number) => {
     setBagItems((prev) =>
       prev
         .map((item) => {
@@ -268,21 +279,22 @@ export default function App() {
         })
         .filter((item): item is CartItem => item !== null)
     );
-  };
+  }, []);
 
-  const handleRemoveItem = (key: string) => {
+  const handleRemoveItem = useCallback((key: string) => {
     setBagItems((prev) => prev.filter((item) => item.key !== key));
-  };
+  }, []);
 
-  const handleOrderCreated = (order: Order) => {
+  const handleOrderCreated = useCallback((order: Order) => {
     syncOrderToFirestore(order).catch(() => {});
-  };
+  }, []);
 
   const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const spotlightProduct = useMemo(() => {
     return (
-      products.find((p) => p.id === 'conjunto-meu-primeiro-natal' && p.active) ||
+      products.find((p) => p.id === 'conjunto-marsala-perolas' && p.active) ||
+      products.find((p) => p.id === 'conjunto-champagne-blush' && p.active) ||
       products.find((p) => p.featured && p.active) ||
       products[0] ||
       null
@@ -315,23 +327,31 @@ export default function App() {
   }, [products, category, favorites, searchQuery, sortBy]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCFAFB] text-[#241B1E]">
-      {/* Slim announcement strip */}
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF7F4] text-[#161114]">
+      {introVisible && (
+        <CinematicIntro
+          storeName={settings.storeName}
+          instagramHandle={settings.instagramHandle}
+          onComplete={() => setIntroVisible(false)}
+        />
+      )}
+
+      {/* Slim obsidian maison announcement strip */}
       {bannerVisible && settings.announcement && (
-        <div className="bg-[#1E1518] text-[#F9F2F4] text-[12px] tracking-[0.03em] py-2 px-10 text-center relative">
+        <div className="bg-[#120D10] text-[#E6D6BC] text-[11px] tracking-[0.09em] py-2 px-10 text-center relative border-b border-[#FAF7F4]/10">
           <p className="truncate">{settings.announcement}</p>
           <button
             type="button"
             onClick={() => setBannerVisible(false)}
             aria-label="Fechar aviso"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#F9F2F4]/70 hover:text-white cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#E6D6BC]/70 hover:text-white cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Header with complete Isa Baby logo placed cleanly before brand name */}
+      {/* Header with complete Encantada logo cleanly before Cormorant Garamond wordmark */}
       <Header
         storeName={settings.storeName}
         bagCount={bagCount}
@@ -339,25 +359,25 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {/* 1. EDITORIAL HERO SECTION */}
+        {/* 1. FULL-BLEED COUTURE CAMPAIGN HERO */}
         <HeroSection
           settings={settings}
           spotlightProduct={spotlightProduct}
           onSelectProduct={setSelectedProduct}
         />
 
-        {/* 2. CURATED VISUAL CATEGORY GATEWAYS */}
-        <section id="categorias" className="max-w-[1280px] mx-auto px-5 md:px-8 pt-16 md:pt-22">
-          <div className="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="h-[1px] w-6 bg-[#B83B66]" aria-hidden="true" />
-                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A5E68] font-medium">
-                  Linhas do ateliê
+        {/* 2. ASYMMETRIC LOOKBOOK CATEGORY GATEWAYS */}
+        <section id="categorias" className="max-w-[1360px] mx-auto px-5 md:px-10 pt-20 md:pt-28">
+          <div className="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="h-[1px] w-8 bg-[#B08D57]" aria-hidden="true" />
+                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A6B6E] font-medium">
+                  Universo Encantada
                 </span>
               </div>
-              <h2 className="font-display text-3xl md:text-[40px] font-medium text-[#1E1518] leading-tight">
-                Navegue por linha
+              <h2 className="font-display text-4xl md:text-[50px] font-normal text-[#161114] leading-[1.06]">
+                Explore nossas <em className="italic text-[#7A1F3D]">linhas</em>
               </h2>
             </div>
             <button
@@ -366,50 +386,69 @@ export default function App() {
                 setCategory('todos');
                 document.getElementById('colecao')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group inline-flex items-center gap-2 text-sm font-medium text-[#241B1E] hover:text-[#B83B66] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 text-[12px] tracking-[0.08em] uppercase font-medium text-[#161114] hover:text-[#7A1F3D] transition-colors cursor-pointer pb-1 border-b border-[#161114]/30 hover:border-[#7A1F3D]"
             >
               <span>Ver toda a coleção</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Editorial lookbook mosaic: 1 grand vertical + 3 refined portraits */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
             {categories.slice(0, 4).map((tile, idx) => {
               const tileImage =
                 tile.imageUrl ||
                 products.find((p) => p.category === tile.id)?.imageUrl ||
                 FALLBACK_CATEGORY_IMAGES[tile.id] ||
-                '/assets/products/bunda-rica-rosa-bebe.jpg';
+                '/src/assets/images/encantada_campaign_editorial_1798640745128.jpg';
+              const spanClass =
+                idx === 0
+                  ? 'lg:col-span-5 aspect-[3/4] lg:aspect-auto lg:min-h-[540px]'
+                  : idx === 1
+                  ? 'lg:col-span-3 aspect-[3/4] lg:aspect-auto lg:min-h-[540px]'
+                  : idx === 2
+                  ? 'lg:col-span-2 aspect-[3/4] lg:aspect-auto lg:min-h-[540px]'
+                  : 'lg:col-span-2 aspect-[3/4] lg:aspect-auto lg:min-h-[540px]';
               return (
                 <button
                   key={tile.id}
                   type="button"
                   onClick={() => handleSelectEditorialCategory(tile.id)}
-                  style={{ transitionDelay: `${idx * 60}ms` }}
-                  className="reveal group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#F6EFF1] border border-[#EAE0E3] text-left cursor-pointer"
+                  style={{ transitionDelay: `${idx * 65}ms` }}
+                  className={`reveal group relative overflow-hidden bg-[#EDE5DC] border border-[#E3DAD1] text-left cursor-pointer ${spanClass}`}
                 >
                   <img
                     src={tileImage}
                     alt={tile.label}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#1A1114]/82 via-[#1A1114]/22 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#120D10]/88 via-[#120D10]/22 to-transparent"
                   />
-                  <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-xl font-medium text-white leading-snug">
+                  <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] tracking-[0.14em] uppercase text-[#E7CBA0] mb-1">
+                        0{idx + 1}
+                      </p>
+                      <h3
+                        className={`font-display font-normal text-[#FAF7F4] leading-[1.1] ${
+                          idx === 0 ? 'text-3xl md:text-[34px]' : 'text-2xl'
+                        }`}
+                      >
                         {tile.label}
                       </h3>
-                      <p className="text-xs text-white/80 mt-1">
-                        {tile.subtitle || 'Ver peças desta categoria'}
-                      </p>
+                      {idx <= 1 && (
+                        <p className="text-xs text-[#FAF7F4]/80 mt-1.5 line-clamp-2">
+                          {tile.subtitle || 'Ver peças desta linha'}
+                        </p>
+                      )}
                     </div>
-                    <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 transition-all duration-300 group-hover:bg-[#B83B66] group-hover:border-[#B83B66]">
-                      <ArrowRight className="w-4 h-4" />
+                    <span className="w-9 h-9 border border-[#FAF7F4]/35 flex items-center justify-center text-[#FAF7F4] shrink-0 transition-all duration-300 group-hover:bg-[#E7CBA0] group-hover:border-[#E7CBA0] group-hover:text-[#120D10]">
+                      <ArrowRight className="w-4 h-4 stroke-[1.5]" />
                     </span>
                   </div>
                 </button>
@@ -418,37 +457,37 @@ export default function App() {
           </div>
         </section>
 
-        {/* 3. FEATURED COLLECTION GRID */}
-        <section id="colecao" className="max-w-[1280px] mx-auto px-5 md:px-8 py-20 md:py-24">
-          <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="h-[1px] w-6 bg-[#B83B66]" aria-hidden="true" />
-                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A5E68] font-medium">
+        {/* 3. HAUTE-LINGERIE CATALOG GRID */}
+        <section id="colecao" className="max-w-[1360px] mx-auto px-5 md:px-10 py-22 md:py-28">
+          <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="h-[1px] w-8 bg-[#B08D57]" aria-hidden="true" />
+                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A6B6E] font-medium">
                   Catálogo {settings.instagramHandle}
                 </span>
               </div>
-              <h2 className="font-display text-3xl md:text-[42px] font-medium text-[#1E1518] leading-tight">
-                Peças em destaque
+              <h2 className="font-display text-4xl md:text-[50px] font-normal text-[#161114] leading-[1.06]">
+                Peças em <em className="italic text-[#7A1F3D]">destaque</em>
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 sm:flex-none">
-                <Search className="w-4 h-4 text-[#6E5F64] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#7A6B6E] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.6]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar peça, tema..."
-                  className="w-full sm:w-56 pl-10 pr-4 py-2.5 text-sm bg-white border border-[#E5D7DC] rounded-full focus:outline-none focus:border-[#B83B66] transition-colors"
+                  placeholder="Buscar renda, cetim, body..."
+                  className="w-full sm:w-60 pl-10 pr-4 py-2.5 text-[13px] bg-white border border-[#DED4CA] focus:outline-none focus:border-[#7A1F3D] transition-colors"
                 />
               </div>
               <select
                 aria-label="Ordenar produtos"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'destaques' | 'menor' | 'maior')}
-                className="px-4 py-2.5 text-sm bg-white border border-[#E5D7DC] rounded-full focus:outline-none focus:border-[#B83B66] cursor-pointer"
+                className="px-4 py-2.5 text-[13px] bg-white border border-[#DED4CA] focus:outline-none focus:border-[#7A1F3D] cursor-pointer"
               >
                 <option value="destaques">Destaques</option>
                 <option value="menor">Menor preço</option>
@@ -458,25 +497,25 @@ export default function App() {
                 type="button"
                 onClick={() => setGridCols((c) => (c === 3 ? 4 : 3))}
                 title={gridCols === 3 ? 'Alternar para 4 colunas' : 'Alternar para 3 colunas'}
-                className="hidden xl:inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#5B4D52] bg-white border border-[#E5D7DC] rounded-full hover:border-[#B83B66] hover:text-[#B83B66] transition-colors cursor-pointer"
+                className="hidden xl:inline-flex items-center gap-1.5 px-4 py-2.5 text-[12px] tracking-[0.04em] text-[#5B5054] bg-white border border-[#DED4CA] hover:border-[#7A1F3D] hover:text-[#7A1F3D] transition-colors cursor-pointer"
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-3.5 h-3.5 stroke-[1.6]" />
                 <span className="tabular-nums">{gridCols} col.</span>
               </button>
             </div>
           </div>
 
-          {/* Editorial underline category filter bar */}
-          <div className="flex items-center gap-7 overflow-x-auto border-b border-[#EAE0E3] mb-10">
+          {/* Editorial hairline underline category tabs */}
+          <div className="flex items-center gap-8 overflow-x-auto border-b border-[#E3DAD1] mb-12">
             {[{ id: 'todos', label: 'Todos' }, ...categories].map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`pb-3.5 text-[13px] font-medium border-b-2 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`pb-4 text-[12px] tracking-[0.07em] uppercase font-medium border-b transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
                   category === cat.id
-                    ? 'border-[#B83B66] text-[#1E1518]'
-                    : 'border-transparent text-[#736268] hover:text-[#1E1518]'
+                    ? 'border-[#7A1F3D] text-[#161114]'
+                    : 'border-transparent text-[#7A6B6E] hover:text-[#161114]'
                 }`}
               >
                 {cat.label}
@@ -485,25 +524,25 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCategory('favoritos')}
-              className={`pb-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium border-b-2 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`pb-4 inline-flex items-center gap-1.5 text-[12px] tracking-[0.07em] uppercase font-medium border-b transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
                 category === 'favoritos'
-                  ? 'border-[#B83B66] text-[#1E1518]'
-                  : 'border-transparent text-[#736268] hover:text-[#1E1518]'
+                  ? 'border-[#7A1F3D] text-[#161114]'
+                  : 'border-transparent text-[#7A6B6E] hover:text-[#161114]'
               }`}
             >
-              <Heart className="w-3.5 h-3.5" />
+              <Heart className="w-3.5 h-3.5 stroke-[1.6]" />
               <span className="tabular-nums">Favoritos ({favorites.length})</span>
             </button>
           </div>
 
           {visibleProducts.length === 0 ? (
-            <div className="bg-white border border-[#EAE0E3] rounded-2xl p-14 text-center space-y-3">
-              <p className="font-display text-2xl font-medium text-[#1E1518]">
+            <div className="bg-white border border-[#E3DAD1] p-16 text-center space-y-3">
+              <p className="font-display text-3xl font-normal text-[#161114]">
                 {category === 'favoritos'
                   ? 'Sua lista de favoritos está vazia'
                   : 'Nenhuma peça encontrada'}
               </p>
-              <p className="text-sm text-[#6E5F64]">
+              <p className="text-sm text-[#685D60]">
                 {category === 'favoritos'
                   ? 'Toque no coração das peças que você mais gostar para salvá-las aqui.'
                   : 'Limpe a busca ou explore outra categoria da coleção.'}
@@ -514,7 +553,7 @@ export default function App() {
                   setCategory('todos');
                   setSearchQuery('');
                 }}
-                className="mt-2 px-5 py-2.5 text-xs font-medium text-white bg-[#241B1E] rounded-full hover:bg-[#B83B66] transition-colors cursor-pointer"
+                className="mt-3 px-6 py-3 text-[12px] tracking-[0.08em] uppercase font-medium text-[#FAF7F4] bg-[#120D10] hover:bg-[#7A1F3D] transition-colors cursor-pointer"
               >
                 Ver todas as peças
               </button>
@@ -523,7 +562,7 @@ export default function App() {
             <div
               className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${
                 gridCols === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'
-              } gap-7`}
+              } gap-x-7 gap-y-12`}
             >
               {visibleProducts.map((product) => (
                 <ProductCard
@@ -540,135 +579,127 @@ export default function App() {
           )}
         </section>
 
-        {/* 4. LUXURY DARK CONTRAST CAMPAIGN BAND (ATELIÊ & ATACADO) */}
-        <section
-          id="atelie"
-          className="bg-[#1E1518] text-[#FCFAFB] relative overflow-hidden"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-40 -right-40 w-[560px] h-[560px] rounded-full bg-[#B83B66]/14 blur-3xl"
-          />
-
+        {/* 4. OBSIDIAN VELVET MAISON CAMPAIGN (SOBRE & ATACADO) */}
+        <section id="sobre" className="cv-auto bg-[#120D10] text-[#FAF7F4] relative overflow-hidden">
           <div
             id="atacado"
-            className="relative max-w-[1280px] mx-auto px-5 md:px-8 py-20 md:py-26 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center"
+            className="relative max-w-[1360px] mx-auto px-5 md:px-10 py-20 md:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-stretch"
           >
-            <div className="reveal lg:col-span-5">
-              <div className="p-2.5 rounded-t-[160px] rounded-b-2xl border border-white/15 bg-white/5 backdrop-blur-xs">
-                <div className="aspect-[4/5] rounded-t-[150px] rounded-b-xl overflow-hidden bg-[#2A1F23]">
+            <div className="reveal lg:col-span-5 flex flex-col">
+              <div className="p-3 border border-[#D9C3A1]/25 h-full">
+                <div className="w-full h-full min-h-[340px] sm:min-h-[420px] overflow-hidden bg-[#1F171B]">
                   <img
-                    src="/assets/products/atelie-costura.jpg"
-                    alt="Costura artesanal no ateliê Isa Baby"
+                    src="/src/assets/images/encantada_campaign_editorial_1798640745128.jpg"
+                    alt="Editorial Maison Encantada — Renda marsala bordada com pérolas e cetim champagne"
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="reveal lg:col-span-7 space-y-8">
+            <div className="reveal lg:col-span-7 flex flex-col justify-center space-y-9">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="h-[1px] w-8 bg-[#D98BA6]" aria-hidden="true" />
-                  <span className="text-[11px] tracking-[0.16em] uppercase text-[#E3B4C4] font-medium">
-                    Savoir-faire · Atacado &amp; Varejo
+                  <span className="h-[1px] w-10 bg-[#D9C3A1]" aria-hidden="true" />
+                  <span className="text-[11px] tracking-[0.16em] uppercase text-[#E7CBA0] font-normal">
+                    Maison Encantada · Atacado &amp; Varejo
                   </span>
                 </div>
 
-                <h2 className="font-display text-3xl md:text-[44px] font-medium leading-[1.1] text-white text-balance">
-                  Confecção própria pensada para{' '}
-                  <em className="italic font-normal text-[#E5A7BC]">encantar</em> e
-                  escalar sua revenda
+                <h2 className="font-display text-4xl md:text-[52px] font-normal leading-[1.06] text-[#FAF7F4] text-balance">
+                  Moda íntima desenhada para{' '}
+                  <em className="italic font-normal text-[#E7CBA0]">encantar</em> em cada
+                  momento
                 </h2>
 
-                <p className="text-[15px] md:text-base text-[#D7C9CE] leading-relaxed max-w-xl">
-                  Cada conjunto bunda rica, calcinha de renda, laço e bolsa personalizada
-                  nasce diretamente nas nossas máquinas em {settings.cityState}. Atendemos
-                  famílias no varejo e lojistas em todo o Brasil com tabela especial de
-                  fábrica.
+                <p className="text-[15px] md:text-[16px] text-[#CFC3BD] leading-[1.72] max-w-xl">
+                  Inspirada nas grandes casas internacionais de lingerie, nossa seleção une
+                  renda Chantilly macia, cetim toque de seda e caimento impecável. Atendemos
+                  clientes no varejo e revendedoras de todo o país com condições exclusivas.
                 </p>
               </div>
 
-              <div className="divide-y divide-white/12 border-y border-white/12">
+              <div className="divide-y divide-[#FAF7F4]/12 border-y border-[#FAF7F4]/12">
                 <div className="py-5 flex items-baseline gap-6">
-                  <span className="font-display text-lg text-[#E5A7BC] tabular-nums shrink-0">
+                  <span className="font-display text-xl text-[#E7CBA0] tabular-nums shrink-0">
                     01.
                   </span>
                   <div>
-                    <p className="font-medium text-white">Pedido mínimo flexível</p>
-                    <p className="text-sm text-[#CBBBC1] mt-0.5">
+                    <p className="font-medium text-[#FAF7F4]">Pedido mínimo flexível</p>
+                    <p className="text-sm text-[#BEB2AC] mt-0.5">
                       Condições especiais de atacado a partir de {settings.wholesaleMinQty}{' '}
-                      peças, podendo variar modelos e tamanhos.
+                      peças, podendo mesclar modelos e tamanhos.
                     </p>
                   </div>
                 </div>
                 <div className="py-5 flex items-baseline gap-6">
-                  <span className="font-display text-lg text-[#E5A7BC] tabular-nums shrink-0">
+                  <span className="font-display text-xl text-[#E7CBA0] tabular-nums shrink-0">
                     02.
                   </span>
                   <div>
-                    <p className="font-medium text-white">Personalização sob medida</p>
-                    <p className="text-sm text-[#CBBBC1] mt-0.5">
-                      Nomes bordados em faixas, kits de irmãos, mesversários, times e
-                      lembrancinhas exclusivas.
+                    <p className="font-medium text-[#FAF7F4]">Grade completa e conforto real</p>
+                    <p className="text-sm text-[#BEB2AC] mt-0.5">
+                      Modelagens anatômicas do P ao GG com alças reguláveis, forro 100%
+                      algodão e acabamento delicado.
                     </p>
                   </div>
                 </div>
                 <div className="py-5 flex items-baseline gap-6">
-                  <span className="font-display text-lg text-[#E5A7BC] tabular-nums shrink-0">
+                  <span className="font-display text-xl text-[#E7CBA0] tabular-nums shrink-0">
                     03.
                   </span>
                   <div>
-                    <p className="font-medium text-white">Envio seguro para todo o país</p>
-                    <p className="text-sm text-[#CBBBC1] mt-0.5">
-                      Postagem rápida com código de rastreio pelos Correios ou
-                      transportadora.
+                    <p className="font-medium text-[#FAF7F4]">Envio discreto para todo o Brasil</p>
+                    <p className="text-sm text-[#BEB2AC] mt-0.5">
+                      Embalagem neutra, perfumada e segura com código de rastreio em cada
+                      pedido.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3.5 pt-1">
+              <div className="flex flex-wrap gap-4 pt-1">
                 <a
                   href={buildWhatsAppDirectUrl(
                     settings.whatsappNumber,
-                    'Olá Isa Baby! Gostaria de receber o catálogo e a tabela de atacado.'
+                    'Olá Encantada! Gostaria de receber o catálogo e a tabela de atacado.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-medium text-[#1E1518] bg-[#F3DCE4] rounded-full hover:bg-white transition-colors"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 text-[12px] tracking-[0.09em] uppercase font-medium text-[#120D10] bg-[#E7CBA0] hover:bg-[#FAF7F4] transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4 stroke-[1.6]" />
                   <span>Solicitar tabela de atacado</span>
                 </a>
                 <a
                   href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium text-white border border-white/25 rounded-full hover:border-[#E5A7BC] hover:text-[#E5A7BC] transition-colors"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 text-[12px] tracking-[0.09em] uppercase font-medium text-[#FAF7F4] border border-[#FAF7F4]/28 hover:border-[#E7CBA0] hover:text-[#E7CBA0] transition-colors"
                 >
-                  <Instagram className="w-4 h-4" />
-                  <span>Acompanhar {settings.instagramHandle}</span>
+                  <Instagram className="w-4 h-4 stroke-[1.6]" />
+                  <span>{settings.instagramHandle}</span>
                 </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 5. LOOKBOOK & DEPOIMENTOS DE CLIENTES */}
-        <section id="clientes" className="max-w-[1280px] mx-auto px-5 md:px-8 py-20 md:py-24">
+        {/* 5. EDITORIAL CLIENT LOOKBOOK */}
+        <section id="clientes" className="cv-auto max-w-[1360px] mx-auto px-5 md:px-10 py-20 md:py-28">
           <div className="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="h-[1px] w-6 bg-[#B83B66]" aria-hidden="true" />
-                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A5E68] font-medium">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="h-[1px] w-8 bg-[#B08D57]" aria-hidden="true" />
+                <span className="text-[11px] tracking-[0.14em] uppercase text-[#7A6B6E] font-medium">
                   Comunidade {settings.instagramHandle}
                 </span>
               </div>
-              <h2 className="font-display text-3xl md:text-[42px] font-medium text-[#1E1518] leading-tight">
-                Momentos reais das nossas clientes
+              <h2 className="font-display text-4xl md:text-[48px] font-normal text-[#161114] leading-[1.06]">
+                A experiência de quem <em className="italic text-[#7A1F3D]">veste</em>
               </h2>
             </div>
 
@@ -676,9 +707,9 @@ export default function App() {
               href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 text-sm font-medium text-[#B83B66] hover:text-[#9C2F55]"
+              className="group inline-flex items-center gap-2 text-[12px] tracking-[0.08em] uppercase font-medium text-[#7A1F3D] hover:text-[#161114] transition-colors"
             >
-              <Instagram className="w-4 h-4" />
+              <Instagram className="w-4 h-4 stroke-[1.6]" />
               <span className="nav-link-underline">Seguir no Instagram</span>
             </a>
           </div>
@@ -688,31 +719,32 @@ export default function App() {
               <figure
                 key={item.customerName}
                 style={{ transitionDelay: `${idx * 80}ms` }}
-                className="reveal group bg-white border border-[#ECE2E6] rounded-2xl overflow-hidden flex flex-col transition-shadow duration-500 hover:shadow-[0_18px_40px_rgba(36,27,30,0.07)]"
+                className="reveal group bg-transparent flex flex-col"
               >
-                <div className="aspect-[4/3] bg-[#F6EFF1] overflow-hidden">
+                <div className="aspect-[4/3] bg-[#EDE5DC] overflow-hidden border border-[#E3DAD1]">
                   <img
                     src={item.imageUrl}
                     alt={`${item.product} — cliente ${item.customerName}`}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
                   />
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div className="pt-5 flex-1 flex flex-col justify-between gap-5">
                   <div className="space-y-3">
-                    <p className="text-[11px] tracking-[0.08em] uppercase text-[#B83B66] font-medium tabular-nums">
+                    <p className="text-[11px] tracking-[0.1em] uppercase text-[#B08D57] font-medium tabular-nums">
                       Avaliação 5,0 / 5 · Verificada
                     </p>
-                    <blockquote className="text-[15px] text-[#241B1E] leading-relaxed font-normal">
+                    <blockquote className="font-display text-[22px] text-[#161114] leading-[1.35] italic">
                       “{item.quote}”
                     </blockquote>
                   </div>
-                  <figcaption className="text-xs text-[#6E5F64] pt-4 border-t border-[#F4ECEF]">
-                    <span className="font-semibold text-[#1E1518]">{item.customerName}</span> ·{' '}
+                  <figcaption className="text-[12px] text-[#685D60] pt-4 border-t border-[#E3DAD1]">
+                    <span className="font-semibold text-[#161114]">{item.customerName}</span> ·{' '}
                     {item.city}
                     <br />
-                    <span className="text-[#857278]">{item.product}</span>
+                    <span className="text-[#827578]">{item.product}</span>
                   </figcaption>
                 </div>
               </figure>
@@ -720,42 +752,50 @@ export default function App() {
           </div>
         </section>
 
-        {/* 6. PRE-FOOTER SERVICE ASSURANCE STRIP */}
-        <section className="border-t border-[#EAE0E3] bg-[#F8F1F4]/60">
-          <div className="max-w-[1280px] mx-auto px-5 md:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {/* 6. RESTRAINED SERVICE ASSURANCE STRIP */}
+        <section className="cv-auto border-t border-[#E3DAD1] bg-[#F2ECE6]/75">
+          <div className="max-w-[1360px] mx-auto px-5 md:px-10 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="flex items-start gap-3.5">
-              <Truck className="w-5 h-5 text-[#B83B66] shrink-0 mt-0.5" />
+              <Truck className="w-5 h-5 text-[#7A1F3D] stroke-[1.5] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-[#1E1518]">Envio para todo o Brasil</p>
-                <p className="text-xs text-[#6E5F64] mt-1">
-                  Despacho rápido com código de rastreio em cada pedido.
+                <p className="text-[13px] font-semibold text-[#161114] tracking-[0.02em]">
+                  Envio discreto nacional
+                </p>
+                <p className="text-xs text-[#685D60] mt-1 leading-relaxed">
+                  Embalagem neutra e código de rastreio em cada pedido.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3.5">
-              <Award className="w-5 h-5 text-[#B83B66] shrink-0 mt-0.5" />
+              <Award className="w-5 h-5 text-[#7A1F3D] stroke-[1.5] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-[#1E1518]">Acabamento de ateliê</p>
-                <p className="text-xs text-[#6E5F64] mt-1">
-                  Rendas macias, laços de cetim e costura reforçada.
+                <p className="text-[13px] font-semibold text-[#161114] tracking-[0.02em]">
+                  Acabamento de boutique
+                </p>
+                <p className="text-xs text-[#685D60] mt-1 leading-relaxed">
+                  Rendas macias, cetim fluido e forro 100% algodão.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3.5">
-              <ShieldCheck className="w-5 h-5 text-[#B83B66] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-5 h-5 text-[#7A1F3D] stroke-[1.5] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-[#1E1518]">Compra protegida</p>
-                <p className="text-xs text-[#6E5F64] mt-1">
-                  Pagamento via Pix, cartão ou direto com nossa equipe.
+                <p className="text-[13px] font-semibold text-[#161114] tracking-[0.02em]">
+                  Compra protegida
+                </p>
+                <p className="text-xs text-[#685D60] mt-1 leading-relaxed">
+                  Pagamento via Pix, cartão ou direto no atendimento.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3.5">
-              <ShoppingBag className="w-5 h-5 text-[#B83B66] shrink-0 mt-0.5" />
+              <ShoppingBag className="w-5 h-5 text-[#7A1F3D] stroke-[1.5] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-[#1E1518]">Atacado &amp; varejo</p>
-                <p className="text-xs text-[#6E5F64] mt-1">
-                  Condições especiais para revendedoras e lembrancinhas.
+                <p className="text-[13px] font-semibold text-[#161114] tracking-[0.02em]">
+                  Atacado &amp; varejo
+                </p>
+                <p className="text-xs text-[#685D60] mt-1 leading-relaxed">
+                  Condições especiais para revendedoras e presentes.
                 </p>
               </div>
             </div>
@@ -763,35 +803,39 @@ export default function App() {
         </section>
       </main>
 
-      {/* INTERNATIONAL LUXURY FOOTER */}
-      <footer className="bg-white border-t border-[#EAE0E3]">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8 pt-16 pb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-14 border-b border-[#EAE0E3]">
+      {/* COUTURE OBSIDIAN FOOTER */}
+      <footer className="cv-auto bg-[#120D10] text-[#E8DDD6] border-t border-[#FAF7F4]/10">
+        <div className="max-w-[1360px] mx-auto px-5 md:px-10 pt-16 pb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-14 border-b border-[#FAF7F4]/12">
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="w-12 h-12 rounded-full overflow-hidden bg-[#FFF4F7] ring-1 ring-[#E4CFD6] flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-3.5">
+                <span className="w-11 h-11 rounded-full overflow-hidden bg-[#F972BE] ring-1 ring-[#D9C3A1]/40 flex items-center justify-center shrink-0">
                   <img
-                    src="/assets/products/logo-isa-baby.png"
+                    src="/assets/products/logo-encantada.png"
                     alt={settings.storeName}
-                    className="w-full h-full object-contain scale-[1.03]"
+                    className="w-full h-full object-cover scale-[1.04]"
                   />
                 </span>
-                <span className="font-display text-2xl font-semibold text-[#1E1518]">
+                <span className="font-display text-3xl font-normal tracking-[0.04em] text-[#FAF7F4]">
                   {settings.storeName}
                 </span>
               </div>
-              <p className="text-sm text-[#6E5F64] leading-relaxed max-w-xs">{settings.bio}</p>
+              <p className="text-[13px] text-[#B8ABA5] leading-relaxed max-w-xs">
+                {settings.bio}
+              </p>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <p className="font-semibold text-[#1E1518] tracking-[0.02em]">Coleção</p>
-              <ul className="space-y-2 text-[#6E5F64]">
+            <div className="space-y-3.5 text-[13px]">
+              <p className="text-[11px] tracking-[0.14em] uppercase text-[#E7CBA0] font-medium">
+                Coleção
+              </p>
+              <ul className="space-y-2.5 text-[#C7BAB4]">
                 {categories.slice(0, 6).map((cat) => (
                   <li key={cat.id}>
                     <button
                       type="button"
                       onClick={() => handleSelectEditorialCategory(cat.id)}
-                      className="hover:text-[#B83B66] transition-colors cursor-pointer"
+                      className="hover:text-[#E7CBA0] transition-colors cursor-pointer"
                     >
                       {cat.label}
                     </button>
@@ -800,46 +844,52 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <p className="font-semibold text-[#1E1518] tracking-[0.02em]">Ateliê</p>
-              <ul className="space-y-2 text-[#6E5F64]">
+            <div className="space-y-3.5 text-[13px]">
+              <p className="text-[11px] tracking-[0.14em] uppercase text-[#E7CBA0] font-medium">
+                Encantada
+              </p>
+              <ul className="space-y-2.5 text-[#C7BAB4]">
                 <li>
-                  <a href="#categorias" className="hover:text-[#B83B66] transition-colors">
-                    Categorias
+                  <a href="#categorias" className="hover:text-[#E7CBA0] transition-colors">
+                    Linhas
                   </a>
                 </li>
                 <li>
-                  <a href="#atacado" className="hover:text-[#B83B66] transition-colors">
+                  <a href="#atacado" className="hover:text-[#E7CBA0] transition-colors">
                     Atacado e revenda
                   </a>
                 </li>
                 <li>
-                  <a href="#atelie" className="hover:text-[#B83B66] transition-colors">
-                    Nossa costura
+                  <a href="#sobre" className="hover:text-[#E7CBA0] transition-colors">
+                    Sobre a marca
                   </a>
                 </li>
                 <li>
-                  <a href="#clientes" className="hover:text-[#B83B66] transition-colors">
+                  <a href="#clientes" className="hover:text-[#E7CBA0] transition-colors">
                     Clientes reais
                   </a>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <p className="font-semibold text-[#1E1518] tracking-[0.02em]">Atendimento</p>
-              <ul className="space-y-2 text-[#6E5F64]">
+            <div className="space-y-3.5 text-[13px]">
+              <p className="text-[11px] tracking-[0.14em] uppercase text-[#E7CBA0] font-medium">
+                Atendimento
+              </p>
+              <ul className="space-y-2.5 text-[#C7BAB4]">
                 <li>
                   <a
                     href={buildWhatsAppDirectUrl(
                       settings.whatsappNumber,
-                      'Olá Isa Baby! Gostaria de fazer um pedido.'
+                      'Olá Encantada! Gostaria de fazer um pedido.'
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#B83B66] transition-colors"
+                    className="hover:text-[#E7CBA0] transition-colors"
                   >
-                    WhatsApp: {settings.whatsappDisplay}
+                    {settings.whatsappDisplay
+                      ? `WhatsApp: ${settings.whatsappDisplay}`
+                      : 'Atendimento via WhatsApp'}
                   </a>
                 </li>
                 <li>
@@ -847,7 +897,7 @@ export default function App() {
                     href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#B83B66] transition-colors"
+                    className="hover:text-[#E7CBA0] transition-colors"
                   >
                     Instagram: {settings.instagramHandle}
                   </a>
@@ -858,9 +908,9 @@ export default function App() {
                       href={settings.shopeeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-[#B83B66] transition-colors"
+                      className="hover:text-[#E7CBA0] transition-colors"
                     >
-                      Destaques e Shopee
+                      Loja parceira
                     </a>
                   </li>
                 )}
@@ -869,23 +919,32 @@ export default function App() {
           </div>
 
           <div className="pt-8 flex flex-col items-center gap-3 text-center">
-            <p className="text-xs text-[#6E5F64]">{settings.footerNote}</p>
-            {/* Admin panel access centered cleanly at the bottom of the footer */}
-            <button
-              type="button"
-              onClick={handleOpenAdmin}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-[#6E5F64] hover:text-[#B83B66] transition-colors rounded-full hover:bg-[#F6EFF1] cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Painel Admin</span>
-            </button>
+            <p className="text-xs text-[#9E908A]">{settings.footerNote}</p>
+            <div className="flex items-center justify-center gap-3 flex-wrap">
+              {/* Admin panel access centered cleanly at the bottom of the footer */}
+              <button
+                type="button"
+                onClick={handleOpenAdmin}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] tracking-[0.04em] text-[#C7BAB4] hover:text-[#E7CBA0] transition-colors border border-[#FAF7F4]/12 hover:border-[#E7CBA0]/40 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Painel Admin</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIntroVisible(true)}
+                className="inline-flex items-center px-3 py-1.5 text-[11px] tracking-[0.08em] uppercase text-[#9E908A] hover:text-[#E7CBA0] transition-colors cursor-pointer"
+              >
+                Rever intro
+              </button>
+            </div>
           </div>
         </div>
       </footer>
 
-      {/* Toast confirmation (positioned clear of floating buttons) */}
+      {/* Couture toast confirmation */}
       {toast && (
-        <div className="fixed top-20 right-5 z-40 animate-fade-up bg-[#1E1518] text-white text-sm px-5 py-3 rounded-full shadow-[0_14px_36px_rgba(30,21,24,0.28)] flex items-center gap-3.5">
+        <div className="fixed top-22 right-5 z-40 animate-fade-up bg-[#120D10] text-[#FAF7F4] border border-[#D9C3A1]/30 text-[13px] px-5 py-3 shadow-[0_14px_36px_rgba(18,13,16,0.34)] flex items-center gap-4">
           <span>{toast}</span>
           <button
             type="button"
@@ -893,7 +952,7 @@ export default function App() {
               setToast(null);
               setBagOpen(true);
             }}
-            className="text-xs font-semibold text-[#F4A8C2] hover:text-white cursor-pointer whitespace-nowrap"
+            className="text-[11px] tracking-[0.08em] uppercase font-medium text-[#E7CBA0] hover:text-white cursor-pointer whitespace-nowrap"
           >
             Ver sacola
           </button>
@@ -902,38 +961,48 @@ export default function App() {
 
       <FloatingWidgets settings={settings} />
 
-      <ProductModal
-        product={selectedProduct}
-        categories={categories}
-        onClose={() => setSelectedProduct(null)}
-        onAddToBag={handleAddToBag}
-      />
+      <Suspense fallback={null}>
+        {selectedProduct && (
+          <ProductModal
+            product={selectedProduct}
+            categories={categories}
+            onClose={() => setSelectedProduct(null)}
+            onAddToBag={handleAddToBag}
+          />
+        )}
 
-      <CartDrawer
-        open={bagOpen}
-        items={bagItems}
-        settings={settings}
-        onClose={() => setBagOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClearBag={() => setBagItems([])}
-        onOrderCreated={handleOrderCreated}
-      />
+        {bagOpen && (
+          <CartDrawer
+            open={bagOpen}
+            items={bagItems}
+            settings={settings}
+            onClose={() => setBagOpen(false)}
+            onUpdateQty={handleUpdateQty}
+            onRemoveItem={handleRemoveItem}
+            onClearBag={() => setBagItems([])}
+            onOrderCreated={handleOrderCreated}
+          />
+        )}
 
-      <AdminLoginModal
-        open={adminLoginOpen}
-        onClose={() => setAdminLoginOpen(false)}
-        onSuccess={handleAdminLoginSuccess}
-      />
+        {adminLoginOpen && (
+          <AdminLoginModal
+            open={adminLoginOpen}
+            onClose={() => setAdminLoginOpen(false)}
+            onSuccess={handleAdminLoginSuccess}
+          />
+        )}
 
-      <AdminPanel
-        open={adminPanelOpen}
-        token={adminToken}
-        adminEmail={adminEmail || 'admin@x.com'}
-        onClose={() => setAdminPanelOpen(false)}
-        onLogout={handleAdminLogout}
-        onDataChanged={loadStore}
-      />
+        {adminPanelOpen && (
+          <AdminPanel
+            open={adminPanelOpen}
+            token={adminToken}
+            adminEmail={adminEmail || 'admin@x.com'}
+            onClose={() => setAdminPanelOpen(false)}
+            onLogout={handleAdminLogout}
+            onDataChanged={loadStore}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

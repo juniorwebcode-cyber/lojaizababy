@@ -729,7 +729,7 @@ export function AdminPOS({
                 <input
                   value={pickerNote}
                   onChange={(e) => setPickerNote(e.target.value)}
-                  placeholder="Ex.: Helena, nº 10"
+                  placeholder="Ex.: Cor champagne, embalar para presente"
                   className="w-full px-3 py-2 text-xs bg-[#FCFAFB] border border-[#EAE0E3] rounded-lg focus:outline-none focus:border-[#B83B66]"
                 />
               </div>
@@ -763,10 +763,11 @@ export function AdminPOS({
               <div className="text-center space-y-1 pb-3 border-b border-dashed border-[#D6C7CC]">
                 <CheckCircle2 className="w-9 h-9 text-[#216146] mx-auto print:hidden" />
                 <p className="font-display text-xl font-bold text-[#1E1518]">
-                  {settings?.storeName || 'Isa Baby'}
+                  {settings?.storeName || 'Encantada'}
                 </p>
                 <p className="text-xs text-[#6E5F64]">
-                  {settings?.instagramHandle || '@iza.babyy'} · {settings?.whatsappDisplay || '(62) 98477-1536'}
+                  {settings?.instagramHandle || '@_loja_encantada'}
+                  {settings?.whatsappDisplay ? ` · ${settings.whatsappDisplay}` : ''}
                 </p>
                 <p className="text-xs font-semibold text-[#241B1E] pt-1 tabular-nums">
                   Comprovante de Venda {receipt.orderNumber}
@@ -853,7 +854,7 @@ export function AdminPOS({
                     ? receipt.customerPhone.startsWith('55')
                       ? receipt.customerPhone
                       : `55${receipt.customerPhone.replace(/\D/g, '')}`
-                    : settings?.whatsappNumber || '5562984771536',
+                    : settings?.whatsappNumber || '',
                   receipt
                 )}
                 target="_blank"
